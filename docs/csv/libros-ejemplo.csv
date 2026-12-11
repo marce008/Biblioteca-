@@ -1,0 +1,11 @@
+﻿isbn,titulo,autor,nacionalidad_autor,anio_publicacion,genero,precio_reposicion,ejemplares
+9780141439518,Orgullo y prejuicio,Jane Austen,Británica,1813,NOVELA,14.90,3
+9780451524935,1984,George Orwell,Británica,1949,NOVELA,12.50,4
+9788437604947,Pedro Páramo,Juan Rulfo,Mexicana,1955,NOVELA,11.00,2
+9780307387899,El camino,Cormac McCarthy,Estadounidense,2006,NOVELA,16.75,2
+9788420471839,Ficciones,Jorge Luis Borges,Argentina,1944,CUENTO,13.40,3
+9780307474720,ISBN con dígito malo,Autor Uno,Ecuatoriana,2001,NOVELA,10.00,1
+9780307474728,Repetido del catálogo,Gabriel García Márquez,Colombiana,1967,NOVELA,18.50,1
+9788420412146,Año en letras,Autor Dos,Peruana,dos mil,ENSAYO,9.90,2
+9788497592437,Género que no existe,Autor Tres,Chilena,1999,COMIC,8.00,1
+9780061120084,Precio negativo,Harper Lee,Estadounidense,1960,NOVELA,-5,2

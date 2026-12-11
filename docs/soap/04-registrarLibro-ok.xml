@@ -1,0 +1,17 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:rn="http://biblioteca.uio.edu/red-nacional">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <rn:registrarLibroRequest>
+      <rn:libro>
+        <rn:isbn>9789942000019</rn:isbn>
+        <rn:titulo>A la Costa</rn:titulo>
+        <rn:autor>Luis A. Martínez</rn:autor>
+        <rn:nacionalidadAutor>Ecuatoriana</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1904</rn:anioPublicacion>
+        <rn:genero>NOVELA</rn:genero>
+        <rn:precioReposicion>11.25</rn:precioReposicion>
+        <rn:ejemplares>3</rn:ejemplares>
+      </rn:libro>
+    </rn:registrarLibroRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

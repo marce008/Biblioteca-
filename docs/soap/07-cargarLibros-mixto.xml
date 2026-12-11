@@ -1,0 +1,51 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:rn="http://biblioteca.uio.edu/red-nacional">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <rn:cargarLibrosRequest>
+      <rn:libro>
+        <rn:fila>2</rn:fila>
+        <rn:isbn>9780141439518</rn:isbn>
+        <rn:titulo>Orgullo y prejuicio</rn:titulo>
+        <rn:autor>Jane Austen</rn:autor>
+        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1813</rn:anioPublicacion>
+        <rn:genero>NOVELA</rn:genero>
+        <rn:precioReposicion>14.90</rn:precioReposicion>
+        <rn:ejemplares>3</rn:ejemplares>
+      </rn:libro>
+      <rn:libro>
+        <rn:fila>3</rn:fila>
+        <rn:isbn>9780451524935</rn:isbn>
+        <rn:titulo>1984</rn:titulo>
+        <rn:autor>George Orwell</rn:autor>
+        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1949</rn:anioPublicacion>
+        <rn:genero>NOVELA</rn:genero>
+        <rn:precioReposicion>12.50</rn:precioReposicion>
+        <rn:ejemplares>4</rn:ejemplares>
+      </rn:libro>
+      <rn:libro>
+        <rn:fila>4</rn:fila>
+        <rn:isbn>9780307474728</rn:isbn>
+        <rn:titulo>Repetido</rn:titulo>
+        <rn:autor>Gabriel García Márquez</rn:autor>
+        <rn:nacionalidadAutor>Colombiana</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1967</rn:anioPublicacion>
+        <rn:genero>NOVELA</rn:genero>
+        <rn:precioReposicion>18.90</rn:precioReposicion>
+        <rn:ejemplares>1</rn:ejemplares>
+      </rn:libro>
+      <rn:libro>
+        <rn:fila>5</rn:fila>
+        <rn:isbn>9780439708180</rn:isbn>
+        <rn:titulo>Harry Potter</rn:titulo>
+        <rn:autor>J. K. Rowling</rn:autor>
+        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1997</rn:anioPublicacion>
+        <rn:genero>FANTASIA</rn:genero>
+        <rn:precioReposicion>15.00</rn:precioReposicion>
+        <rn:ejemplares>5</rn:ejemplares>
+      </rn:libro>
+    </rn:cargarLibrosRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

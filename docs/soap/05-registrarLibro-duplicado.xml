@@ -1,0 +1,17 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:rn="http://biblioteca.uio.edu/red-nacional">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <rn:registrarLibroRequest>
+      <rn:libro>
+        <rn:isbn>9780307474728</rn:isbn>
+        <rn:titulo>Cien años de soledad</rn:titulo>
+        <rn:autor>Gabriel García Márquez</rn:autor>
+        <rn:nacionalidadAutor>Colombiana</rn:nacionalidadAutor>
+        <rn:anioPublicacion>1967</rn:anioPublicacion>
+        <rn:genero>NOVELA</rn:genero>
+        <rn:precioReposicion>18.90</rn:precioReposicion>
+        <rn:ejemplares>1</rn:ejemplares>
+      </rn:libro>
+    </rn:registrarLibroRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

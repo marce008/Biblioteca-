@@ -1,0 +1,16 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:rn="http://biblioteca.uio.edu/red-nacional">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <rn:registrarLibroRequest>
+      <rn:libro>
+        <rn:isbn>9780000000001</rn:isbn>
+        <rn:titulo>X</rn:titulo>
+        <rn:autor>R2-D2</rn:autor>
+        <rn:anioPublicacion>dos mil</rn:anioPublicacion>
+        <rn:genero>FANTASIA</rn:genero>
+        <rn:precioReposicion>-4</rn:precioReposicion>
+        <rn:ejemplares>5000</rn:ejemplares>
+      </rn:libro>
+    </rn:registrarLibroRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

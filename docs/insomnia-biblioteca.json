@@ -1,0 +1,1023 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-11T14:40:28.620Z",
+  "__export_source": "biblioteca-lp2",
+  "resources": [
+    {
+      "_id": "wrk_biblioteca",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Biblioteca LP2",
+      "description": "REST /api/v1 con JWT y SOAP /ws/biblioteca",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_biblioteca",
+      "name": "Base Environment",
+      "data": {}
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Local",
+      "color": "#1e3a2f",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "usuario": "admin",
+        "clave": "la-de-ADMIN_CLAVE",
+        "fecha_devolucion": "2027-01-05"
+      }
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "1. Autenticación",
+      "metaSortKey": 0
+    },
+    {
+      "_id": "fld_libros",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "2. Libros (CRUD)",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_aux",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "3. Autores y lectores",
+      "metaSortKey": 2
+    },
+    {
+      "_id": "fld_prestamos",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "4. Préstamos (transacción)",
+      "metaSortKey": 3
+    },
+    {
+      "_id": "fld_usuarios",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "5. Usuarios (solo ADMIN)",
+      "metaSortKey": 4
+    },
+    {
+      "_id": "fld_carga",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "6. Carga masiva CSV (REST)",
+      "metaSortKey": 5
+    },
+    {
+      "_id": "fld_soap",
+      "_type": "request_group",
+      "parentId": "wrk_biblioteca",
+      "name": "7. SOAP Red Nacional",
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login (obtiene el JWT)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/login",
+      "description": "Pon tu ADMIN_CLAVE en el entorno Local. Las demás peticiones toman el token de esta respuesta.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"{{ _.usuario }}\",\n  \"password\": \"{{ _.clave }}\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_login_mal",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login incorrecto → 401",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/login",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"admin\",\n  \"password\": \"equivocada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_yo",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Quién soy",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/auth/yo",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_sin_token",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Sin token → 401",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/libros",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_libros",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Listar (paginado, filtro)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/libros?pagina=0&tamano=5&q=&genero=",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_libro",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Obtener por id",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/libros/1",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_libro_404",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Obtener inexistente → 404",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/libros/9999",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_libro_crear",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Crear → 201 + Location",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/libros",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isbn\": \"978-0-13-468599-1\",\n  \"titulo\": \"Effective Java\",\n  \"autorId\": 1,\n  \"anioPublicacion\": 2018,\n  \"genero\": \"TECNOLOGIA\",\n  \"precioReposicion\": 45.5,\n  \"ejemplaresTotal\": 2\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_libro_400",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Crear inválido → 400 con errores por campo",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/libros",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isbn\": \"9780307474720\",\n  \"titulo\": \"X\",\n  \"autorId\": null,\n  \"anioPublicacion\": 3000,\n  \"genero\": \"COMIC\",\n  \"precioReposicion\": -1,\n  \"ejemplaresTotal\": 5000\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 8
+    },
+    {
+      "_id": "req_libro_409",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Crear ISBN repetido → 409",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/libros",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isbn\": \"9780307474728\",\n  \"titulo\": \"Repetido\",\n  \"autorId\": 1,\n  \"anioPublicacion\": 1967,\n  \"genero\": \"NOVELA\",\n  \"precioReposicion\": 10,\n  \"ejemplaresTotal\": 1\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 9
+    },
+    {
+      "_id": "req_libro_put",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Actualizar → 200",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/v1/libros/7",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"isbn\": \"9780062316097\",\n  \"titulo\": \"Sapiens: de animales a dioses\",\n  \"autorId\": 7,\n  \"anioPublicacion\": 2011,\n  \"genero\": \"HISTORIA\",\n  \"precioReposicion\": 24.9,\n  \"ejemplaresTotal\": 7\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 10
+    },
+    {
+      "_id": "req_libro_del_409",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Eliminar con préstamos → 409",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/v1/libros/1",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 11
+    },
+    {
+      "_id": "req_libro_del",
+      "_type": "request",
+      "parentId": "fld_libros",
+      "name": "Eliminar → 204 (usa el id que devolvió Crear)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/v1/libros/9",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 12
+    },
+    {
+      "_id": "req_autores",
+      "_type": "request",
+      "parentId": "fld_aux",
+      "name": "Autores (tabla relacionada)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/autores",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 13
+    },
+    {
+      "_id": "req_autor_409",
+      "_type": "request",
+      "parentId": "fld_aux",
+      "name": "Autor duplicado → 409",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/autores",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nombre\": \"gabriel garcía márquez\",\n  \"nacionalidad\": \"Colombiana\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 14
+    },
+    {
+      "_id": "req_lectores",
+      "_type": "request",
+      "parentId": "fld_aux",
+      "name": "Lectores",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/lectores?q=",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 15
+    },
+    {
+      "_id": "req_lector_400",
+      "_type": "request",
+      "parentId": "fld_aux",
+      "name": "Lector con cédula inválida → 400",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/lectores",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cedula\": \"1710034066\",\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Paz\",\n  \"correo\": \"ana.paz@correo.ec\",\n  \"telefono\": \"0991234567\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 16
+    },
+    {
+      "_id": "req_prestamos",
+      "_type": "request",
+      "parentId": "fld_prestamos",
+      "name": "Préstamos activos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/prestamos?estado=ACTIVO",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 17
+    },
+    {
+      "_id": "req_prestamo_ok",
+      "_type": "request",
+      "parentId": "fld_prestamos",
+      "name": "Registrar → 201",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/prestamos",
+      "description": "fecha_devolucion (entorno Local) debe estar entre mañana y 30 días.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"lectorId\": 3,\n  \"fechaDevolucionPrevista\": \"{{ _.fecha_devolucion }}\",\n  \"detalles\": [\n    {\n      \"libroId\": 5,\n      \"cantidad\": 1\n    }\n  ]\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 18
+    },
+    {
+      "_id": "req_prestamo_rollback",
+      "_type": "request",
+      "parentId": "fld_prestamos",
+      "name": "Sin ejemplares → 409 y ROLLBACK (no descuenta nada)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/prestamos",
+      "description": "fecha_devolucion (entorno Local) debe estar entre mañana y 30 días. El libro 4 tiene 1 ejemplar: falla el segundo detalle y el primero se deshace.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"lectorId\": 2,\n  \"fechaDevolucionPrevista\": \"{{ _.fecha_devolucion }}\",\n  \"detalles\": [\n    {\n      \"libroId\": 3,\n      \"cantidad\": 1\n    },\n    {\n      \"libroId\": 4,\n      \"cantidad\": 5\n    }\n  ]\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 19
+    },
+    {
+      "_id": "req_devolucion",
+      "_type": "request",
+      "parentId": "fld_prestamos",
+      "name": "Registrar devolución",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/prestamos/4/devolucion",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 20
+    },
+    {
+      "_id": "req_registro",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Crear cuenta (público, siempre BIBLIOTECARIO) → 201",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/registro",
+      "description": "Sin token. La segunda vez responde 409 en cedula.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cedula\": \"0931811087\",\n  \"nombre\": \"Marcelo Díaz\",\n  \"username\": \"mdiaz\",\n  \"password\": \"Prueba2026\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 21
+    },
+    {
+      "_id": "req_carga_libros",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote de libros (1 buena, 2 malas) → 200 por fila",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/libros",
+      "description": "La respuesta trae correctas, errores, tiempoServidorMs y el resultado de cada fila. La segunda vez la fila 2 sale como ISBN repetido.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[\n  {\n    \"fila\": 2,\n    \"isbn\": \"9780141439518\",\n    \"titulo\": \"Orgullo y prejuicio\",\n    \"autor\": \"Jane Austen\",\n    \"nacionalidadAutor\": \"Británica\",\n    \"anioPublicacion\": \"1813\",\n    \"genero\": \"NOVELA\",\n    \"precioReposicion\": \"14.90\",\n    \"ejemplares\": \"3\"\n  },\n  {\n    \"fila\": 3,\n    \"isbn\": \"9780307474720\",\n    \"titulo\": \"ISBN malo\",\n    \"autor\": \"Autor Uno\",\n    \"nacionalidadAutor\": \"\",\n    \"anioPublicacion\": \"2001\",\n    \"genero\": \"NOVELA\",\n    \"precioReposicion\": \"10\",\n    \"ejemplares\": \"1\"\n  },\n  {\n    \"fila\": 4,\n    \"isbn\": \"9788420412146\",\n    \"titulo\": \"Año en letras\",\n    \"autor\": \"Autor Dos\",\n    \"nacionalidadAutor\": \"\",\n    \"anioPublicacion\": \"dos mil\",\n    \"genero\": \"ENSAYO\",\n    \"precioReposicion\": \"9.90\",\n    \"ejemplares\": \"2\"\n  }\n]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 22
+    },
+    {
+      "_id": "req_carga_lectores",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote de lectores (cédula inválida) → 200 por fila",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/lectores",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[\n  {\n    \"fila\": 2,\n    \"cedula\": \"1706543210\",\n    \"nombre\": \"Rosa\",\n    \"apellido\": \"Benítez\",\n    \"correo\": \"rosa.benitez@correo.ec\",\n    \"telefono\": \"0991112233\"\n  },\n  {\n    \"fila\": 3,\n    \"cedula\": \"1710034066\",\n    \"nombre\": \"Cédula\",\n    \"apellido\": \"Inválida\",\n    \"correo\": \"mala@correo.ec\",\n    \"telefono\": \"\"\n  }\n]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 23
+    },
+    {
+      "_id": "req_carga_autores",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote de autores → 200 por fila",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/autores",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[\n  {\n    \"fila\": 2,\n    \"nombre\": \"Mario Vargas Llosa\",\n    \"nacionalidad\": \"Peruana\"\n  },\n  {\n    \"fila\": 3,\n    \"nombre\": \"Gabriel García Márquez\",\n    \"nacionalidad\": \"Colombiana\"\n  }\n]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 24
+    },
+    {
+      "_id": "req_carga_prestamos",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote de préstamos (filas con el mismo código = un préstamo)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/prestamos",
+      "description": "P-001 se guarda (prestamo + 2 detalles). P-002 pide 2 Rayuela y solo hay 1: 409 y rollback de ese préstamo.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[\n  {\n    \"fila\": 2,\n    \"codigo\": \"P-001\",\n    \"cedulaLector\": \"1713175071\",\n    \"fechaDevolucion\": \"{{ _.fecha_devolucion }}\",\n    \"isbn\": \"9780307474728\",\n    \"cantidad\": \"1\"\n  },\n  {\n    \"fila\": 3,\n    \"codigo\": \"P-001\",\n    \"cedulaLector\": \"1713175071\",\n    \"fechaDevolucion\": \"{{ _.fecha_devolucion }}\",\n    \"isbn\": \"9788497592208\",\n    \"cantidad\": \"1\"\n  },\n  {\n    \"fila\": 4,\n    \"codigo\": \"P-002\",\n    \"cedulaLector\": \"0150000214\",\n    \"fechaDevolucion\": \"{{ _.fecha_devolucion }}\",\n    \"isbn\": \"9788437604572\",\n    \"cantidad\": \"2\"\n  }\n]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 25
+    },
+    {
+      "_id": "req_carga_usuarios",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote de usuarios (solo ADMIN; 403 si no)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/usuarios",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[\n  {\n    \"fila\": 2,\n    \"cedula\": \"1711223345\",\n    \"nombre\": \"Valeria Andrade\",\n    \"username\": \"vandrade\",\n    \"password\": \"Biblio2026\",\n    \"rol\": \"BIBLIOTECARIO\"\n  },\n  {\n    \"fila\": 3,\n    \"cedula\": \"1710034066\",\n    \"nombre\": \"Cédula Inválida\",\n    \"username\": \"cinvalida\",\n    \"password\": \"Biblio2026\",\n    \"rol\": \"\"\n  }\n]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 26
+    },
+    {
+      "_id": "req_carga_vacia",
+      "_type": "request",
+      "parentId": "fld_carga",
+      "name": "Lote vacío → 400",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/carga/libros",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "[]"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 27
+    },
+    {
+      "_id": "req_usuarios",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Listar usuarios (ADMIN)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/usuarios",
+      "description": "",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 28
+    },
+    {
+      "_id": "req_usuario_ok",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Registrar bibliotecario → 201",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/usuarios",
+      "description": "Cédula válida (Pichincha). La segunda vez responde 409.",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cedula\": \"1713175071\",\n  \"nombre\": \"Sofía Herrera\",\n  \"username\": \"sherrera\",\n  \"password\": \"Lectura2026\",\n  \"rol\": \"BIBLIOTECARIO\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 29
+    },
+    {
+      "_id": "req_usuario_400",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Cédula inválida y clave débil → 400 por campo",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/usuarios",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cedula\": \"1710034066\",\n  \"nombre\": \"X1\",\n  \"username\": \"a\",\n  \"password\": \"corta\",\n  \"rol\": \"JEFE\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 30
+    },
+    {
+      "_id": "req_usuario_409",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Cédula repetida → 409",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/usuarios",
+      "description": "",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cedula\": \"1704567898\",\n  \"nombre\": \"Otra Persona\",\n  \"username\": \"otra.persona\",\n  \"password\": \"Lectura2026\",\n  \"rol\": \"BIBLIOTECARIO\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 31
+    },
+    {
+      "_id": "req_usuario_desactivar",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Desactivar cuenta",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/api/v1/usuarios/7/activo",
+      "description": "Usa el id que devolvió \"Registrar bibliotecario\".",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"activo\": false\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 32
+    },
+    {
+      "_id": "req_login_biblio",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Login como bibliotecario",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/login",
+      "description": "Ejecuta antes \"Registrar bibliotecario\" (y que siga activo).",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"username\": \"sherrera\",\n  \"password\": \"Lectura2026\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 33
+    },
+    {
+      "_id": "req_usuarios_403",
+      "_type": "request",
+      "parentId": "fld_usuarios",
+      "name": "Bibliotecario lista usuarios → 403",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/v1/usuarios",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "prefix": "Bearer",
+        "token": "{% response 'body', 'req_login_biblio', 'b64::JC50b2tlbg==::46b', 'always', 60 %}"
+      },
+      "description": "Usa el token de \"Login como bibliotecario\".",
+      "metaSortKey": 34
+    },
+    {
+      "_id": "req_wsdl",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "WSDL",
+      "method": "GET",
+      "url": "{{ _.base_url }}/ws/biblioteca?wsdl",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 35
+    },
+    {
+      "_id": "req_soap_01_consultarLibro_ok",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "consultarLibro-ok",
+      "description": "Consulta un libro existente",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:consultarLibroRequest>\n      <rn:isbn>9780307474728</rn:isbn>\n    </rn:consultarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 36
+    },
+    {
+      "_id": "req_soap_02_consultarLibro_inexistente",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "consultarLibro-inexistente",
+      "description": "ISBN válido que no existe → SOAP Fault",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:consultarLibroRequest>\n      <rn:isbn>9780000000002</rn:isbn>\n    </rn:consultarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 37
+    },
+    {
+      "_id": "req_soap_03_consultarLibro_isbn_invalido",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "consultarLibro-isbn-invalido",
+      "description": "Formato inválido → SOAP Fault",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:consultarLibroRequest>\n      <rn:isbn>12345</rn:isbn>\n    </rn:consultarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 38
+    },
+    {
+      "_id": "req_soap_04_registrarLibro_ok",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "registrarLibro-ok",
+      "description": "Registra un libro nuevo (cambia el ISBN si ya lo registraste)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:registrarLibroRequest>\n      <rn:libro>\n        <rn:isbn>9789942000019</rn:isbn>\n        <rn:titulo>A la Costa</rn:titulo>\n        <rn:autor>Luis A. Martínez</rn:autor>\n        <rn:nacionalidadAutor>Ecuatoriana</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1904</rn:anioPublicacion>\n        <rn:genero>NOVELA</rn:genero>\n        <rn:precioReposicion>11.25</rn:precioReposicion>\n        <rn:ejemplares>3</rn:ejemplares>\n      </rn:libro>\n    </rn:registrarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 39
+    },
+    {
+      "_id": "req_soap_05_registrarLibro_duplicado",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "registrarLibro-duplicado",
+      "description": "ISBN que ya existe (UNIQUE) → SOAP Fault",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:registrarLibroRequest>\n      <rn:libro>\n        <rn:isbn>9780307474728</rn:isbn>\n        <rn:titulo>Cien años de soledad</rn:titulo>\n        <rn:autor>Gabriel García Márquez</rn:autor>\n        <rn:nacionalidadAutor>Colombiana</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1967</rn:anioPublicacion>\n        <rn:genero>NOVELA</rn:genero>\n        <rn:precioReposicion>18.90</rn:precioReposicion>\n        <rn:ejemplares>1</rn:ejemplares>\n      </rn:libro>\n    </rn:registrarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 40
+    },
+    {
+      "_id": "req_soap_06_registrarLibro_invalido",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "registrarLibro-invalido",
+      "description": "Varios campos inválidos → SOAP Fault con detalle por campo",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:registrarLibroRequest>\n      <rn:libro>\n        <rn:isbn>9780000000001</rn:isbn>\n        <rn:titulo>X</rn:titulo>\n        <rn:autor>R2-D2</rn:autor>\n        <rn:anioPublicacion>dos mil</rn:anioPublicacion>\n        <rn:genero>FANTASIA</rn:genero>\n        <rn:precioReposicion>-4</rn:precioReposicion>\n        <rn:ejemplares>5000</rn:ejemplares>\n      </rn:libro>\n    </rn:registrarLibroRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 41
+    },
+    {
+      "_id": "req_soap_07_cargarLibros_mixto",
+      "_type": "request",
+      "parentId": "fld_soap",
+      "name": "cargarLibros-mixto",
+      "description": "Carga masiva: 2 correctas y 2 con error",
+      "method": "POST",
+      "url": "{{ _.base_url }}/ws/biblioteca",
+      "body": {
+        "mimeType": "text/xml",
+        "text": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:rn=\"http://biblioteca.uio.edu/red-nacional\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <rn:cargarLibrosRequest>\n      <rn:libro>\n        <rn:fila>2</rn:fila>\n        <rn:isbn>9780141439518</rn:isbn>\n        <rn:titulo>Orgullo y prejuicio</rn:titulo>\n        <rn:autor>Jane Austen</rn:autor>\n        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1813</rn:anioPublicacion>\n        <rn:genero>NOVELA</rn:genero>\n        <rn:precioReposicion>14.90</rn:precioReposicion>\n        <rn:ejemplares>3</rn:ejemplares>\n      </rn:libro>\n      <rn:libro>\n        <rn:fila>3</rn:fila>\n        <rn:isbn>9780451524935</rn:isbn>\n        <rn:titulo>1984</rn:titulo>\n        <rn:autor>George Orwell</rn:autor>\n        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1949</rn:anioPublicacion>\n        <rn:genero>NOVELA</rn:genero>\n        <rn:precioReposicion>12.50</rn:precioReposicion>\n        <rn:ejemplares>4</rn:ejemplares>\n      </rn:libro>\n      <rn:libro>\n        <rn:fila>4</rn:fila>\n        <rn:isbn>9780307474728</rn:isbn>\n        <rn:titulo>Repetido</rn:titulo>\n        <rn:autor>Gabriel García Márquez</rn:autor>\n        <rn:nacionalidadAutor>Colombiana</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1967</rn:anioPublicacion>\n        <rn:genero>NOVELA</rn:genero>\n        <rn:precioReposicion>18.90</rn:precioReposicion>\n        <rn:ejemplares>1</rn:ejemplares>\n      </rn:libro>\n      <rn:libro>\n        <rn:fila>5</rn:fila>\n        <rn:isbn>9780439708180</rn:isbn>\n        <rn:titulo>Harry Potter</rn:titulo>\n        <rn:autor>J. K. Rowling</rn:autor>\n        <rn:nacionalidadAutor>Británica</rn:nacionalidadAutor>\n        <rn:anioPublicacion>1997</rn:anioPublicacion>\n        <rn:genero>FANTASIA</rn:genero>\n        <rn:precioReposicion>15.00</rn:precioReposicion>\n        <rn:ejemplares>5</rn:ejemplares>\n      </rn:libro>\n    </rn:cargarLibrosRequest>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "text/xml; charset=utf-8"
+        },
+        {
+          "name": "SOAPAction",
+          "value": "\"\""
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 42
+    }
+  ]
+}

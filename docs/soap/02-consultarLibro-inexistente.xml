@@ -1,0 +1,8 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:rn="http://biblioteca.uio.edu/red-nacional">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <rn:consultarLibroRequest>
+      <rn:isbn>9780000000002</rn:isbn>
+    </rn:consultarLibroRequest>
+  </soapenv:Body>
+</soapenv:Envelope>

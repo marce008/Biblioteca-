@@ -1,0 +1,11 @@
+﻿cedula,nombre,apellido,correo,telefono
+1706543210,Rosa,Benítez,rosa.benitez@correo.ec,0991112233
+0901234567,Luis,Carrera,luis.carrera@correo.ec,042345678
+0102030400,Ana,Mejía,ana.mejia@correo.ec,
+1304567892,Pedro,Zambrano,pedro.zambrano@correo.ec,0987654321
+1109876548,Carmen,Ordóñez,carmen.ordonez@correo.ec,0976543210
+1710034066,Cédula,Inválida,cedula.mala@correo.ec,0991234567
+1713175071,Lucía,Repetida,otra.lucia@correo.ec,0990001112
+2301112229,Mario,SinArroba,mario.correo.ec,0991231234
+2301112229,J0rge,Números,jorge.n@correo.ec,0991231235
+1706543210,Rosa,Duplicada,rosa.dup@correo.ec,12345

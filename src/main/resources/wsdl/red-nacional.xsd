@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contrato SOAP entre la Biblioteca y la Red Nacional de Bibliotecas (sistema externo).
+  Spring Web Services genera el WSDL a partir de este esquema:
+    - cada par xxxRequest / xxxResponse se convierte en una operación del portType;
+    - los tipos (types) salen de las definiciones de abajo.
+  WSDL: http://localhost:8080/ws/biblioteca?wsdl
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:tns="http://biblioteca.uio.edu/red-nacional"
+           targetNamespace="http://biblioteca.uio.edu/red-nacional"
+           elementFormDefault="qualified">
+
+    <!-- Libro que la Red Nacional quiere registrar. El autor va por nombre. -->
+    <xs:complexType name="libroNuevo">
+        <xs:sequence>
+            <xs:element name="isbn" type="xs:string"/>
+            <xs:element name="titulo" type="xs:string"/>
+            <xs:element name="autor" type="xs:string"/>
+            <xs:element name="nacionalidadAutor" type="xs:string" minOccurs="0"/>
+            <xs:element name="anioPublicacion" type="xs:int"/>
+            <xs:element name="genero" type="tns:genero"/>
+            <xs:element name="precioReposicion" type="xs:decimal"/>
+            <xs:element name="ejemplares" type="xs:int"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Una fila de la carga masiva: el número de fila del CSV y los datos del libro. -->
+    <xs:complexType name="filaLibro">
+        <xs:sequence>
+            <xs:element name="fila" type="xs:int"/>
+            <xs:element name="isbn" type="xs:string"/>
+            <xs:element name="titulo" type="xs:string"/>
+            <xs:element name="autor" type="xs:string"/>
+            <xs:element name="nacionalidadAutor" type="xs:string" minOccurs="0"/>
+            <xs:element name="anioPublicacion" type="xs:int"/>
+            <xs:element name="genero" type="tns:genero"/>
+            <xs:element name="precioReposicion" type="xs:decimal"/>
+            <xs:element name="ejemplares" type="xs:int"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Datos reales de un libro de la biblioteca (respuesta de consultar y registrar). -->
+    <xs:complexType name="datosLibro">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long"/>
+            <xs:element name="isbn" type="xs:string"/>
+            <xs:element name="titulo" type="xs:string"/>
+            <xs:element name="autor" type="xs:string"/>
+            <xs:element name="anioPublicacion" type="xs:int"/>
+            <xs:element name="genero" type="tns:genero"/>
+            <xs:element name="precioReposicion" type="xs:decimal"/>
+            <xs:element name="ejemplaresTotal" type="xs:int"/>
+            <xs:element name="ejemplaresDisponibles" type="xs:int"/>
+            <xs:element name="disponible" type="xs:boolean"/>
+            <xs:element name="origen" type="xs:string"/>
+            <xs:element name="fechaRegistro" type="xs:dateTime"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="genero">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="NOVELA"/>
+            <xs:enumeration value="CUENTO"/>
+            <xs:enumeration value="POESIA"/>
+            <xs:enumeration value="ENSAYO"/>
+            <xs:enumeration value="HISTORIA"/>
+            <xs:enumeration value="CIENCIA"/>
+            <xs:enumeration value="INFANTIL"/>
+            <xs:enumeration value="TECNOLOGIA"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="resultadoFila">
+        <xs:sequence>
+            <xs:element name="fila" type="xs:int"/>
+            <!-- OK o ERROR -->
+            <xs:element name="estado" type="xs:string"/>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <xs:element name="mensaje" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="errorCampo">
+        <xs:sequence>
+            <xs:element name="campo" type="xs:string"/>
+            <xs:element name="mensaje" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ===================== Operación consultarLibro ===================== -->
+    <xs:element name="consultarLibroRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="isbn" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="consultarLibroResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="libro" type="tns:datosLibro"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===================== Operación registrarLibro ===================== -->
+    <xs:element name="registrarLibroRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="libro" type="tns:libroNuevo"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="registrarLibroResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="mensaje" type="xs:string"/>
+                <xs:element name="libro" type="tns:datosLibro"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===================== Operación cargarLibros (carga masiva) ===================== -->
+    <xs:element name="cargarLibrosRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="libro" type="tns:filaLibro" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="cargarLibrosResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="procesados" type="xs:int"/>
+                <xs:element name="correctos" type="xs:int"/>
+                <xs:element name="errores" type="xs:int"/>
+                <xs:element name="tiempoServidorMs" type="xs:decimal"/>
+                <xs:element name="resultado" type="tns:resultadoFila" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Detalle que acompaña a un SOAP Fault de datos inválidos: un error por campo. -->
+    <xs:element name="erroresValidacion">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="error" type="tns:errorCampo" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

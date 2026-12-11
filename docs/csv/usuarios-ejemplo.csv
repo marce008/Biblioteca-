@@ -1,0 +1,11 @@
+﻿cedula,nombre,username,password,rol
+1711223345,Valeria Andrade,vandrade,Biblio2026,BIBLIOTECARIO
+0922334453,Tomás Rivas,trivas,Biblio2026,
+0607080918,Gabriela Pazmiño,gpazmino,Biblio2026,BIBLIOTECARIO
+1203040504,Héctor Loor,hloor,Admin2026x,ADMIN
+0809010200,Daniela Quiroz,dquiroz,Biblio2026,BIBLIOTECARIO
+1710034066,Cédula Inválida,cinvalida,Biblio2026,BIBLIOTECARIO
+1704567898,Carla Repetida,carla2,Biblio2026,BIBLIOTECARIO
+1706543210,Clave Débil,cdebil,corta,BIBLIOTECARIO
+1304567892,Rol Raro,rolraro,Biblio2026,JEFE
+0102030400,Usuario Repetido,cmora,Biblio2026,BIBLIOTECARIO

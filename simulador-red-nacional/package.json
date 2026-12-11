@@ -1,0 +1,13 @@
+{
+  "name": "simulador-red-nacional",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema externo simulado: Red Nacional de Bibliotecas. Consume el servicio SOAP de la Biblioteca.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

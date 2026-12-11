@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Red Nacional de Bibliotecas · Intercambio de catálogo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2314b8a6'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230b1d33'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="none" stroke="#14b8a6" stroke-width="2" />
+        <circle cx="20" cy="9" r="3.2" fill="#14b8a6" /><circle cx="9" cy="26" r="3.2" fill="#14b8a6" /><circle cx="31" cy="26" r="3.2" fill="#14b8a6" />
+        <path d="M20 9 9 26h22z" fill="none" stroke="#5eead4" stroke-width="1.6" />
+      </svg>
+      <div>
+        <strong>Red Nacional de Bibliotecas</strong>
+        <span>Simulador de sistema externo · intercambio SOAP</span>
+      </div>
+    </div>
+    <div class="conexion" id="conexion" title="Estado del servicio SOAP de la Biblioteca">
+      <span class="punto"></span><span id="conexion-texto">Comprobando…</span>
+    </div>
+  </header>
+
+  <nav class="pestanas" role="tablist">
+    <button role="tab" class="activa" data-panel="consultar">Consultar libro</button>
+    <button role="tab" data-panel="registrar">Registrar libro</button>
+    <button role="tab" data-panel="carga">Carga masiva CSV</button>
+    <button role="tab" data-panel="mensajes">Mensajes SOAP <span class="contador" id="contador-mensajes">0</span></button>
+  </nav>
+
+  <main>
+    <!-- ================= consultarLibro ================= -->
+    <section class="panel activo" id="consultar">
+      <div class="explica">
+        <h2>consultarLibro</h2>
+        <p>Pregunta a la Biblioteca por un ISBN y recibe los datos reales del libro, incluida su disponibilidad.</p>
+      </div>
+      <form id="form-consultar" class="tarjeta fila-form" novalidate>
+        <label for="isbn-consulta">ISBN-13</label>
+        <input id="isbn-consulta" name="isbn" placeholder="9780307474728" autocomplete="off">
+        <button class="btn" type="submit">Consultar</button>
+      </form>
+      <div id="resultado-consulta"></div>
+    </section>
+
+    <!-- ================= registrarLibro ================= -->
+    <section class="panel" id="registrar">
+      <div class="explica">
+        <h2>registrarLibro</h2>
+        <p>Envía un libro nuevo a la Biblioteca. Si los datos no cumplen las reglas, la Biblioteca responde con un <b>SOAP Fault</b> que indica cada campo con problema. El simulador no valida nada a propósito: así se ve la validación del servidor.</p>
+      </div>
+      <form id="form-registrar" class="tarjeta rejilla" novalidate>
+        <div class="campo"><label for="r-isbn">ISBN-13</label><input id="r-isbn" name="isbn" autocomplete="off"><small data-error="isbn"></small></div>
+        <div class="campo"><label for="r-titulo">Título</label><input id="r-titulo" name="titulo"><small data-error="titulo"></small></div>
+        <div class="campo"><label for="r-autor">Autor</label><input id="r-autor" name="autor"><small data-error="autor"></small></div>
+        <div class="campo"><label for="r-nac">Nacionalidad del autor</label><input id="r-nac" name="nacionalidadAutor"><small data-error="nacionalidadAutor"></small></div>
+        <div class="campo"><label for="r-anio">Año de publicación</label><input id="r-anio" name="anioPublicacion"><small data-error="anioPublicacion"></small></div>
+        <div class="campo">
+          <label for="r-genero">Género</label>
+          <input id="r-genero" name="genero" list="generos" placeholder="NOVELA">
+          <datalist id="generos">
+            <option value="NOVELA"><option value="CUENTO"><option value="POESIA"><option value="ENSAYO">
+            <option value="HISTORIA"><option value="CIENCIA"><option value="INFANTIL"><option value="TECNOLOGIA">
+          </datalist>
+          <small data-error="genero"></small>
+        </div>
+        <div class="campo"><label for="r-precio">Precio de reposición</label><input id="r-precio" name="precioReposicion" placeholder="15.50"><small data-error="precioReposicion"></small></div>
+        <div class="campo"><label for="r-ej">Ejemplares</label><input id="r-ej" name="ejemplares" placeholder="2"><small data-error="ejemplares"></small></div>
+        <div class="acciones ancho">
+          <button class="btn btn-sec" type="button" id="btn-ejemplo">Llenar con un ejemplo</button>
+          <button class="btn btn-sec" type="button" id="btn-invalido">Llenar con datos inválidos</button>
+          <button class="btn" type="submit">Registrar en la Biblioteca</button>
+        </div>
+      </form>
+      <div id="resultado-registro"></div>
+    </section>
+
+    <!-- ================= cargarLibros ================= -->
+    <section class="panel" id="carga">
+      <div class="explica">
+        <h2>cargarLibros · carga masiva</h2>
+        <p>Sube un CSV con columnas <code>isbn, titulo, autor, nacionalidad_autor, anio_publicacion, genero, precio_reposicion, ejemplares</code>. Se envía en lotes; cada fila se valida en el servidor con las mismas reglas que el formulario de la Biblioteca. <a href="ejemplo-libros.csv" download>Descargar CSV de ejemplo</a>.</p>
+      </div>
+      <div class="tarjeta carga-controles">
+        <label class="soltar" id="soltar">
+          <input type="file" id="archivo" accept=".csv,text/csv" hidden>
+          <strong id="archivo-nombre">Elige o arrastra un archivo .csv</strong>
+          <span id="archivo-info">Separador coma, punto y coma o tabulación. UTF-8 o Excel.</span>
+        </label>
+        <div class="campo chico">
+          <label for="lote">Filas por lote</label>
+          <input id="lote" type="number" min="1" max="500" value="100">
+        </div>
+        <button class="btn" id="btn-cargar" disabled>Enviar a la Biblioteca</button>
+      </div>
+
+      <div id="progreso" class="oculto">
+        <div class="barra-progreso"><div id="progreso-relleno"></div></div>
+        <span id="progreso-texto"></span>
+      </div>
+
+      <div id="estadisticas" class="estadisticas oculto">
+        <div class="cifra"><span id="e-total">0</span><small>filas leídas</small></div>
+        <div class="cifra ok"><span id="e-ok">0</span><small>registradas</small></div>
+        <div class="cifra mal"><span id="e-error">0</span><small>con error</small></div>
+        <div class="cifra"><span id="e-tiempo">0</span><small>tiempo total</small></div>
+        <div class="cifra"><span id="e-servidor">0</span><small>tiempo en servidor</small></div>
+        <div class="cifra"><span id="e-ritmo">0</span><small>filas por segundo</small></div>
+      </div>
+
+      <div id="lotes" class="tarjeta oculto">
+        <h3>Lotes enviados</h3>
+        <table><thead><tr><th>#</th><th>Filas</th><th>Correctas</th><th>Errores</th><th>Ida y vuelta</th><th>Servidor</th></tr></thead><tbody id="lotes-cuerpo"></tbody></table>
+      </div>
+
+      <div id="errores" class="tarjeta oculto">
+        <div class="titulo-errores">
+          <h3>Filas rechazadas</h3>
+          <button class="btn btn-sec" id="btn-descargar-errores">Descargar errores (.csv)</button>
+        </div>
+        <table><thead><tr><th>Línea</th><th>ISBN</th><th>Título</th><th>Motivo</th></tr></thead><tbody id="errores-cuerpo"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ================= registro de mensajes ================= -->
+    <section class="panel" id="mensajes">
+      <div class="explica">
+        <h2>Mensajes SOAP</h2>
+        <p>Cada sobre enviado y recibido, tal como viajó. Útil para copiarlo a Insomnia o SoapUI. WSDL: <a href="/ws/biblioteca?wsdl" target="_blank">/ws/biblioteca?wsdl</a></p>
+      </div>
+      <div id="lista-mensajes"></div>
+    </section>
+  </main>
+
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
