@@ -25,8 +25,8 @@ public class SeguridadConfig {
         cors.setAllowedOrigins(Arrays.stream(origenes.split(",")).map(String::trim).toList());
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "SOAPAction"));
-        // El front lee el total de la paginación y la ubicación del recurso creado.
-        cors.setExposedHeaders(List.of("X-Total-Count", "Location"));
+        // El front lee el total de la paginación, la ubicación del recurso creado y el motivo de un 401.
+        cors.setExposedHeaders(List.of("X-Total-Count", "Location", JwtFiltro.CABECERA_SESION));
         cors.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource fuente = new UrlBasedCorsConfigurationSource();
         fuente.registerCorsConfiguration("/**", cors);
@@ -36,8 +36,8 @@ public class SeguridadConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<JwtFiltro> filtroJwt(JwtService jwtService) {
-        FilterRegistrationBean<JwtFiltro> registro = new FilterRegistrationBean<>(new JwtFiltro(jwtService));
+    public FilterRegistrationBean<JwtFiltro> filtroJwt(JwtService jwtService, SesionesActivas sesiones) {
+        FilterRegistrationBean<JwtFiltro> registro = new FilterRegistrationBean<>(new JwtFiltro(jwtService, sesiones));
         registro.addUrlPatterns("/api/*");
         registro.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
         return registro;

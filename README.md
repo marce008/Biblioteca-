@@ -63,12 +63,15 @@ Los secretos **no están en el código**: se leen de variables de entorno. Copia
 | `DB_CLAVE` | **sí** | la clave de tu PostgreSQL |
 | `JWT_CLAVE` | **sí** | 32 caracteres o más, al azar |
 | `JWT_MINUTOS` | no | `120` |
+| `SESION_INACTIVIDAD_SEGUNDOS` | no | `20` (la sesión se cierra tras estos segundos sin actividad) |
+| `SESION_MARGEN_SEGUNDOS` | no | `10` (tolerancia del servidor por la latencia de red) |
+| `BCRYPT_COSTO` | no | `12` (entre 10 y 16; cada punto duplica el tiempo de cifrado) |
 | `ADMIN_USUARIO` | no | `admin` |
 | `ADMIN_CLAVE` | **sí** (primera vez) | 8 caracteres o más |
 | `ADMIN_CEDULA` | no | `1722334453` (debe ser una cédula ecuatoriana válida) |
 
 Al arrancar, si no existe, se crea el usuario `ADMIN_USUARIO` con la contraseña `ADMIN_CLAVE`
-(guardada con PBKDF2, nunca en texto plano) y la cédula `ADMIN_CEDULA`. Si la cédula no es válida, el
+(guardada como hash BCrypt, nunca en texto plano) y la cédula `ADMIN_CEDULA`. Si la cédula no es válida, el
 administrador no se crea y el registro lo indica.
 
 ```powershell
@@ -80,6 +83,25 @@ Pruebas unitarias (validadores, reglas del Service con repositorios en memoria, 
 ```powershell
 .\mvnw.cmd test
 ```
+
+### Seguridad: contraseñas y sesiones
+
+- **Hash de contraseñas con BCrypt** (`spring-security-crypto`, solo el módulo de cifrado; la autenticación sigue
+  siendo el JWT propio). El registro, la pantalla *Usuarios*, la carga CSV de usuarios y el administrador inicial
+  usan el mismo `PasswordHasher`. Se guarda `$2a$12$<sal><hash>` (60 caracteres) en `usuario.password_hash`;
+  la contraseña nunca se guarda ni se registra en texto plano. El login la compara con `BCryptPasswordEncoder.matches`.
+- **Sal**: BCrypt genera una sal aleatoria de 16 bytes (`SecureRandom`) para **cada** contraseña y la guarda dentro
+  del propio hash; dos usuarios con la misma contraseña tienen hashes y sales distintos. No hay sal manual ni columna aparte.
+- **Contraseñas de 8 a 72 caracteres**: BCrypt ignora lo que pasa de 72 bytes, así que se rechaza en vez de recortarla.
+- **Compatibilidad con la base actual**: **no cambia el esquema** (`password_hash VARCHAR(200)` ya admite el hash).
+  Las cuentas creadas antes con PBKDF2 (`pbkdf2_sha256$…`) siguen entrando y, al iniciar sesión, su hash se
+  reemplaza por uno BCrypt (`UsuarioRepository.actualizarClave`), sin pedir que cambien la contraseña.
+- **Cierre de sesión por inactividad (20 s)**: cada login abre una sesión en el servidor (`SesionesActivas`) y su
+  identificador va en el JWT (`jti`). El front cierra la sesión a los 20 s exactos sin mouse, clics, teclado,
+  desplazamiento ni toques; cada interacción reinicia el contador y, como máximo cada 5 s, avisa al servidor
+  (`POST /auth/actividad`). El servidor rechaza con **401** (cabecera `X-Sesion: inactiva`) un token sin actividad
+  por 20 s + 10 s de margen, y con `X-Sesion: cerrada` uno cuya sesión se cerró con `POST /auth/logout`: el
+  token deja de valer aunque alguien lo haya copiado. Las sesiones viven en memoria: reiniciar el backend las cierra todas.
 
 ### API REST (`/api/v1`, con JWT)
 
@@ -99,6 +121,8 @@ en las demás peticiones como `Authorization: Bearer <token>`.
 | `POST /api/v1/prestamos` | 201; 400; **409 y rollback** si un libro no tiene ejemplares |
 | `POST /api/v1/prestamos/{id}/devolucion` | 200 (repone ejemplares, calcula multa); 409 si ya se devolvió |
 | `POST /api/v1/auth/registro` (público) | 201: crea una cuenta **BIBLIOTECARIO** (ignora cualquier rol); 400 cédula inválida o clave débil; 409 cédula o usuario repetidos |
+| `POST /api/v1/auth/actividad` | 204: la sesión sigue en uso (reinicia el contador de inactividad en el servidor); 401 si ya se cerró |
+| `POST /api/v1/auth/logout` | 204: invalida el token en el servidor; después ese token responde 401 |
 | `POST /api/v1/carga/{autores,libros,lectores,prestamos,usuarios}` | Un endpoint por tabla. 200 con el resultado de cada fila (línea, correcto, id o motivo) y `tiempoServidorMs`; 400 si el lote está vacío o pasa de 500 filas; 403 en `usuarios` si no eres ADMIN |
 | `GET /api/v1/usuarios` | 200 (solo ADMIN); **403** para un bibliotecario |
 | `POST /api/v1/usuarios` | 201 + `Location`; 400 cédula inválida, contraseña débil o rol desconocido; 409 cédula o usuario repetidos; 403 |
@@ -144,10 +168,11 @@ npm start
 Abre <http://localhost:4200> e ingresa con `ADMIN_USUARIO` / `ADMIN_CLAVE`, o usa **Crear cuenta** en la pantalla de ingreso (cédula validada; la cuenta queda como bibliotecario). El front solo usa la API
 REST (`/api/v1`); `proxy.conf.json` reenvía `/api` al puerto 8080.
 
+- **Sesión**: se cierra sola tras **20 segundos sin actividad** (mouse, clic, teclado, desplazamiento) y vuelve al ingreso con el aviso «Tu sesión se cerró por inactividad». También se cierra en el servidor, así que las pantallas protegidas (incluso con el botón Atrás) y el token anterior dejan de funcionar. Recargar la página con la sesión activa la conserva.
 - **Catálogo**: CRUD completo de libros, búsqueda, filtro por género, paginación; el autor se elige de un select (tabla relacionada).
 - **Préstamos**: formulario con `FormArray` (1 a 5 libros), devolución con multa.
 - **Lectores** y **Autores**: listado e inscripción.
-- **Carga CSV**: una pestaña por **cada tabla de la base**: `autor`, `libro`, `lector`, `prestamo` + `prestamo_detalle` y `usuario` (esta solo para el administrador). En préstamos, cada fila es un libro prestado y las filas con el mismo `codigo` forman un préstamo que se guarda en una sola transacción (el lector va por cédula y el libro por ISBN; un lote nunca parte un préstamo). Sube el archivo (arrastrar o elegir; detecta `,` `;` o tabulación y UTF-8/Excel). Se envía por lotes configurables y muestra: barra de progreso, filas procesadas, guardadas, con errores, **tiempo total**, **tiempo en el servidor** (medido en el backend al guardar en PostgreSQL), filas por segundo y una tabla de **tiempo por lote**. Cada fila rechazada aparece con su **línea del archivo** y el motivo, y se puede descargar como CSV. Hay **notificaciones** cuando un lote trae errores, si se cae la conexión y al terminar. Archivos de ejemplo con filas buenas y malas en [`docs/csv/`](docs/csv) y descargables desde la pantalla (el de préstamos se genera con fechas a partir de hoy; el de `docs/csv` tiene fechas fijas que hay que actualizar). Orden recomendado: autores → libros → lectores → préstamos. Cargar usuarios es más lento a propósito: cada contraseña se cifra con PBKDF2.
+- **Carga CSV**: una pestaña por **cada tabla de la base**: `autor`, `libro`, `lector`, `prestamo` + `prestamo_detalle` y `usuario` (esta solo para el administrador). En préstamos, cada fila es un libro prestado y las filas con el mismo `codigo` forman un préstamo que se guarda en una sola transacción (el lector va por cédula y el libro por ISBN; un lote nunca parte un préstamo). Sube el archivo (arrastrar o elegir; detecta `,` `;` o tabulación y UTF-8/Excel). Se envía por lotes configurables y muestra: barra de progreso, filas procesadas, guardadas, con errores, **tiempo total**, **tiempo en el servidor** (medido en el backend al guardar en PostgreSQL), filas por segundo y una tabla de **tiempo por lote**. Cada fila rechazada aparece con su **línea del archivo** y el motivo, y se puede descargar como CSV. Hay **notificaciones** cuando un lote trae errores, si se cae la conexión y al terminar. Archivos de ejemplo con filas buenas y malas en [`docs/csv/`](docs/csv) y descargables desde la pantalla (el de préstamos se genera con fechas a partir de hoy; el de `docs/csv` tiene fechas fijas que hay que actualizar). Orden recomendado: autores → libros → lectores → préstamos. Cargar usuarios es más lento a propósito: cada contraseña se cifra con BCrypt (unos 0,5 s por usuario con costo 12).
 
   **Archivos grandes (5 000, 10 000 y 100 000 filas por tabla)**: `node docs/csv/generar-csv-masivos.mjs ../csv-masivos` crea 15 CSV válidos (autores, libros, lectores, préstamos y usuarios). Cada tamaño usa rangos propios, así que se pueden cargar todos en la misma base. Los préstamos usan lectores y libros del archivo del mismo tamaño (cárgalos antes) y sus fechas salen desde hoy: vuelve a generarlos si pasan unas semanas.
 - **Usuarios** (solo aparece para el administrador; ruta protegida con `adminGuard` y 403 en el backend): registro del personal con **validación de la cédula** (módulo 10, provincia 01–24, tercer dígito < 6) mientras se escribe, contraseña de 8+ caracteres con letra y número, confirmación, rol y activar/desactivar cuentas.
@@ -187,7 +212,7 @@ se cambia el destino).
 edu.uio.biblioteca
 ├── comun/        ApiError, excepciones, ManejadorErroresGlobal (@RestControllerAdvice), RestriccionesBd
 ├── validacion/   @Cedula, @Isbn13 y sus validadores
-├── seguridad/    JwtService, JwtFiltro, PasswordHasher, CORS
+├── seguridad/    JwtService, JwtFiltro, PasswordHasher (BCrypt), SesionesActivas, CORS
 ├── auth/         login, administrador inicial y registro de usuarios (solo ADMIN)
 ├── autor/  libro/  lector/  prestamo/
 │     controller/ (delgado) → service/ (interfaz + Impl, inyección por constructor) → repository/ (interfaz + JDBC)

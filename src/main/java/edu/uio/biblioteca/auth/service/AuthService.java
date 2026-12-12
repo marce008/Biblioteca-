@@ -10,4 +10,7 @@ public interface AuthService {
 
     /** Crea el administrador inicial si todavía no existe. */
     void asegurarAdministrador(String username, String clave, String cedula);
+
+    /** Cierra la sesión en el servidor: su token deja de aceptarse aunque no haya vencido. */
+    void cerrarSesion(String sesionId);
 }

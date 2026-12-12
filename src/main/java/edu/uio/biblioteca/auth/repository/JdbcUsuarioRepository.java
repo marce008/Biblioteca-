@@ -98,6 +98,18 @@ public class JdbcUsuarioRepository implements UsuarioRepository {
         }
     }
 
+    @Override
+    public void actualizarClave(long id, String passwordHash) {
+        try (Connection cn = dataSource.getConnection();
+             PreparedStatement ps = cn.prepareStatement("UPDATE usuario SET password_hash = ? WHERE id = ?")) {
+            ps.setString(1, passwordHash);
+            ps.setLong(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new AccesoDatosException("No se pudo actualizar la contraseña", e);
+        }
+    }
+
     private Optional<Usuario> uno(String sql, Object valor) {
         try (Connection cn = dataSource.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {

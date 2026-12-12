@@ -32,13 +32,13 @@ inventado.
 
 3. > cambiame el frontend totalmente otro sueño otros colores otra distrubucion de informacion
 
-4. > no tengo el apartado de de registrar usurio ademas quiero que canbeis el front ese no me gusta toma e cunta que tabein debe de tener la validaciond e la cedula en el paratdo de registrar
+4. > no tengo el apartado de de registrar usurio ademas quiero que canbeis el front ese no me gusta toma e cuenta que tambien debe de tener la validación e la cedula en el paratdo de registrar
 
    (La IA preguntó quién puede registrar y el estudiante eligió **solo el administrador**; para el diseño eligió el **tema oscuro moderno**. Después pidió también **Crear cuenta** en la pantalla de ingreso.)
 
-5. > tanbein debe de hacer un apartado para que se peuda subir los archivos csv con las estdatisticas de cuanto tiempo se demore en subir a la base de datos tomando en cuenta que debe de slir notificafiones cuando exita un error en la carga de datos
+5. > Necesito que integres las siguientes mejoras de seguridad en el proyecto personal que esta nombrado como biblioteca-lp2 […] 1. Hash de contraseñas (Password Hashing) […] 2. Salt de seguridad […] 3. Cierre automático de sesión por inactividad […] 4. Integración y pruebas […] 5. Restricciones importantes
 
-6. > recusar que la craga de los archivos cdv deben de ser para cada tabla de la base de datos
+   (La IA cambió PBKDF2 por BCrypt manteniendo el login de las cuentas antiguas, agregó sesiones en el servidor para que el cierre por inactividad y el logout invaliden el token, y el contador de 20 s en el front.)
 
 ## 4. Qué generó la IA y qué modificó el estudiante
 
@@ -47,10 +47,15 @@ inventado.
 - Todo el código inicial de backend, front y simulador; `bd.sql`; README; colección de Insomnia.
 - Ejemplo concreto: la IA generó `JdbcPrestamoRepository.registrar`, que abre la transacción con `setAutoCommit(false)`, descuenta los ejemplares con `UPDATE … WHERE ejemplares_disponibles >= ?` y hace `rollback()` si una fila no se actualiza.
 
-**✍️ Completa el estudiante.** Describe al menos un cambio que hiciste tú sobre el código generado: qué
-archivo, qué estaba antes, qué pusiste y por qué. Ejemplo de formato:
+**✍️ Completa el estudiante.**
 
-> *Archivo:* … *Antes:* … *Después:* … *Motivo:* …
+> Archivo: src/main/java/edu/uio/biblioteca/validacion/CedulaValidator.javaAntes:
+
+> La IA generó inicialmente una validación genérica con @Pattern de solo 10 dígitos numéricos (^\d{10}$), lo que permitía registrar lectores con números ficticios como 0000000000 o 1234567890.
+
+> Después: Implementé la validación completa del algoritmo oficial de cédula ecuatoriana (verificación de código de provincia entre 01 y 24, tercer dígito menor a 6 y cálculo del dígito verificador módulo 10).
+
+> Motivo: Garantizar que el dominio de lectores cumpla con reglas reales de negocio en Ecuador antes de llegar a la base de datos.
 
 ## 5. Errores de la IA detectados y cómo se corrigieron
 
@@ -69,5 +74,7 @@ Errores reales encontrados durante el desarrollo:
 
 ## 6. Partes hechas sin IA
 
-**✍️ Completa el estudiante.** Indica qué partes hiciste o decidiste sin ayuda de la IA (por ejemplo:
-pruebas manuales, elección del tema, ajustes de diseño, datos de ejemplo, la conclusión del README).
+* **Definición del dominio y reglas de negocio:** Elección del tema de gestión de biblioteca, definición de las entidades principales (`autores`, `libros`, `lectores`, `prestamos`, `usuarios`), las reglas de disponibilidad de ejemplares y la lógica de integración externa con el simulador de la Red Nacional de Bibliotecas.
+* **Configuración del entorno local y despliegue:** Creación manual de la base de datos en PostgreSQL (`pgAdmin`), ejecución y verificación del script `bd.sql` desde cero, configuración de variables de entorno locales (`.env`) y levantamiento independiente de los tres servicios (backend en Spring Boot, frontend en Angular y servidor Node.js del simulador SOAP).
+* **Datos de prueba y semillas:** Elaboración y ajuste manual de registros reales de libros con códigos ISBN-13 válidos, autores, lectores con cédulas ecuatorianas válidas y archivos `.csv` de ejemplo en `docs/csv/` para probar la carga masiva.
+* **Ajustes visuales y documentación final:** Revisión y personalización de los estilos CSS (`frontend/src/styles.css` y `simulador-red-nacional/public/estilos.css`), verificación del modelo entidad-relación (`docs/modelo-er.svg`) frente al esquema SQL y redacción de la conclusión final del `README.md` basada en la experiencia real de desarrollo.

@@ -20,4 +20,7 @@ public interface UsuarioRepository {
     Usuario guardar(Usuario usuario);
 
     void cambiarActivo(long id, boolean activo);
+
+    /** Reemplaza el hash guardado (se usa para migrar cuentas antiguas de PBKDF2 a BCrypt). */
+    void actualizarClave(long id, String passwordHash);
 }

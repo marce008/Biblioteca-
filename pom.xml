@@ -29,6 +29,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+        <!-- BCrypt para las contraseñas. Solo el módulo de cifrado de Spring Security (versión del BOM de Spring Boot):
+             no activa filtros ni configuración de Spring Security; la autenticación sigue siendo el JWT propio. -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
         <!-- JDBC + pool HikariCP: los repositorios usan PreparedStatement -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

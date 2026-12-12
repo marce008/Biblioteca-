@@ -1,7 +1,7 @@
 {
   "_type": "export",
   "__export_format": 4,
-  "__export_date": "2026-12-11T14:40:28.620Z",
+  "__export_date": "2026-12-12T01:00:14.609Z",
   "__export_source": "biblioteca-lp2",
   "resources": [
     {
@@ -135,7 +135,7 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
       "metaSortKey": 2
@@ -154,6 +154,40 @@
       "metaSortKey": 3
     },
     {
+      "_id": "req_actividad",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Aviso de actividad → 204",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/actividad",
+      "description": "El front lo envía como máximo cada 5 s mientras el usuario interactúa. Sin actividad por 20 s (+10 s de margen en el servidor) el token responde 401 con la cabecera X-Sesion: inactiva.",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_logout",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Cerrar sesión → 204",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/v1/auth/logout",
+      "description": "Invalida el token en el servidor: usarlo de nuevo responde 401 con X-Sesion: cerrada.",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
+        "prefix": "Bearer"
+      },
+      "metaSortKey": 5
+    },
+    {
       "_id": "req_libros",
       "_type": "request",
       "parentId": "fld_libros",
@@ -165,10 +199,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 4
+      "metaSortKey": 6
     },
     {
       "_id": "req_libro",
@@ -182,10 +216,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 5
+      "metaSortKey": 7
     },
     {
       "_id": "req_libro_404",
@@ -199,10 +233,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 6
+      "metaSortKey": 8
     },
     {
       "_id": "req_libro_crear",
@@ -224,10 +258,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 7
+      "metaSortKey": 9
     },
     {
       "_id": "req_libro_400",
@@ -249,10 +283,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 8
+      "metaSortKey": 10
     },
     {
       "_id": "req_libro_409",
@@ -274,10 +308,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 9
+      "metaSortKey": 11
     },
     {
       "_id": "req_libro_put",
@@ -299,10 +333,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 10
+      "metaSortKey": 12
     },
     {
       "_id": "req_libro_del_409",
@@ -316,10 +350,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 11
+      "metaSortKey": 13
     },
     {
       "_id": "req_libro_del",
@@ -333,10 +367,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 12
+      "metaSortKey": 14
     },
     {
       "_id": "req_autores",
@@ -350,10 +384,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 13
+      "metaSortKey": 15
     },
     {
       "_id": "req_autor_409",
@@ -375,10 +409,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 14
+      "metaSortKey": 16
     },
     {
       "_id": "req_lectores",
@@ -392,10 +426,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 15
+      "metaSortKey": 17
     },
     {
       "_id": "req_lector_400",
@@ -417,10 +451,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 16
+      "metaSortKey": 18
     },
     {
       "_id": "req_prestamos",
@@ -434,10 +468,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 17
+      "metaSortKey": 19
     },
     {
       "_id": "req_prestamo_ok",
@@ -459,10 +493,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 18
+      "metaSortKey": 20
     },
     {
       "_id": "req_prestamo_rollback",
@@ -484,10 +518,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 19
+      "metaSortKey": 21
     },
     {
       "_id": "req_devolucion",
@@ -501,10 +535,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 20
+      "metaSortKey": 22
     },
     {
       "_id": "req_registro",
@@ -525,7 +559,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 21
+      "metaSortKey": 23
     },
     {
       "_id": "req_carga_libros",
@@ -547,10 +581,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 22
+      "metaSortKey": 24
     },
     {
       "_id": "req_carga_lectores",
@@ -572,10 +606,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 23
+      "metaSortKey": 25
     },
     {
       "_id": "req_carga_autores",
@@ -597,10 +631,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 24
+      "metaSortKey": 26
     },
     {
       "_id": "req_carga_prestamos",
@@ -622,10 +656,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 25
+      "metaSortKey": 27
     },
     {
       "_id": "req_carga_usuarios",
@@ -647,10 +681,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 26
+      "metaSortKey": 28
     },
     {
       "_id": "req_carga_vacia",
@@ -672,10 +706,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 27
+      "metaSortKey": 29
     },
     {
       "_id": "req_usuarios",
@@ -689,10 +723,10 @@
       "headers": [],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 28
+      "metaSortKey": 30
     },
     {
       "_id": "req_usuario_ok",
@@ -714,10 +748,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 29
+      "metaSortKey": 31
     },
     {
       "_id": "req_usuario_400",
@@ -739,10 +773,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 30
+      "metaSortKey": 32
     },
     {
       "_id": "req_usuario_409",
@@ -764,10 +798,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 31
+      "metaSortKey": 33
     },
     {
       "_id": "req_usuario_desactivar",
@@ -789,10 +823,10 @@
       ],
       "authentication": {
         "type": "bearer",
-        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'when-expired', 60 %}",
+        "token": "{% response 'body', 'req_login', 'b64::JC50b2tlbg==::46b', 'always' %}",
         "prefix": "Bearer"
       },
-      "metaSortKey": 32
+      "metaSortKey": 34
     },
     {
       "_id": "req_login_biblio",
@@ -813,7 +847,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 33
+      "metaSortKey": 35
     },
     {
       "_id": "req_usuarios_403",
@@ -830,7 +864,7 @@
         "token": "{% response 'body', 'req_login_biblio', 'b64::JC50b2tlbg==::46b', 'always', 60 %}"
       },
       "description": "Usa el token de \"Login como bibliotecario\".",
-      "metaSortKey": 34
+      "metaSortKey": 36
     },
     {
       "_id": "req_wsdl",
@@ -842,7 +876,7 @@
       "body": {},
       "headers": [],
       "authentication": {},
-      "metaSortKey": 35
+      "metaSortKey": 37
     },
     {
       "_id": "req_soap_01_consultarLibro_ok",
@@ -867,7 +901,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 36
+      "metaSortKey": 38
     },
     {
       "_id": "req_soap_02_consultarLibro_inexistente",
@@ -892,7 +926,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 37
+      "metaSortKey": 39
     },
     {
       "_id": "req_soap_03_consultarLibro_isbn_invalido",
@@ -917,7 +951,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 38
+      "metaSortKey": 40
     },
     {
       "_id": "req_soap_04_registrarLibro_ok",
@@ -942,7 +976,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 39
+      "metaSortKey": 41
     },
     {
       "_id": "req_soap_05_registrarLibro_duplicado",
@@ -967,7 +1001,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 40
+      "metaSortKey": 42
     },
     {
       "_id": "req_soap_06_registrarLibro_invalido",
@@ -992,7 +1026,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 41
+      "metaSortKey": 43
     },
     {
       "_id": "req_soap_07_cargarLibros_mixto",
@@ -1017,7 +1051,7 @@
         }
       ],
       "authentication": {},
-      "metaSortKey": 42
+      "metaSortKey": 44
     }
   ]
 }

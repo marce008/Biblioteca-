@@ -45,10 +45,16 @@ public class JwtService {
     public record TokenEmitido(String token, Instant expira) {
     }
 
-    public TokenEmitido emitir(UsuarioAutenticado u) {
+    /** Contenido verificado del token: el usuario y el identificador de su sesión (jti). */
+    public record TokenVerificado(UsuarioAutenticado usuario, String sesionId) {
+    }
+
+    /** Emite el token de la sesión {@code sesionId} (ver SesionesActivas). */
+    public TokenEmitido emitir(UsuarioAutenticado u, String sesionId) {
         Instant ahora = Instant.now();
         Instant expira = ahora.plusSeconds(minutos * 60);
         Map<String, Object> contenido = new LinkedHashMap<>();
+        contenido.put("jti", sesionId);
         contenido.put("sub", u.username());
         contenido.put("uid", u.id());
         contenido.put("nombre", u.nombre());
@@ -60,8 +66,11 @@ public class JwtService {
         return new TokenEmitido(firmado + "." + B64.encodeToString(firmar(firmado)), expira);
     }
 
-    /** Devuelve el usuario si el token es auténtico y no ha vencido; vacío en cualquier otro caso. */
-    public Optional<UsuarioAutenticado> verificar(String token) {
+    /**
+     * Devuelve el usuario y su sesión si el token es auténtico y no ha vencido; vacío en cualquier otro caso.
+     * Que la sesión siga abierta lo decide después SesionesActivas.
+     */
+    public Optional<TokenVerificado> verificar(String token) {
         if (token == null) {
             return Optional.empty();
         }
@@ -81,8 +90,11 @@ public class JwtService {
             if (Instant.now().getEpochSecond() >= exp) {
                 return Optional.empty();
             }
-            return Optional.of(new UsuarioAutenticado(((Number) c.get("uid")).longValue(),
-                    (String) c.get("sub"), (String) c.get("nombre"), (String) c.get("rol")));
+            if (!(c.get("jti") instanceof String sesionId)) {
+                return Optional.empty(); // tokens sin sesión (emitidos antes de este cambio) ya no valen
+            }
+            return Optional.of(new TokenVerificado(new UsuarioAutenticado(((Number) c.get("uid")).longValue(),
+                    (String) c.get("sub"), (String) c.get("nombre"), (String) c.get("rol")), sesionId));
         } catch (RuntimeException e) {
             return Optional.empty();
         }

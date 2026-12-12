@@ -105,5 +105,9 @@ class UsuarioServiceImplTest {
         @Override
         public void cambiarActivo(long id, boolean activo) {
         }
+
+        @Override
+        public void actualizarClave(long id, String passwordHash) {
+        }
     }
 }

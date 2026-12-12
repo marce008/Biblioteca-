@@ -8,6 +8,7 @@ import edu.uio.biblioteca.auth.service.UsuarioService;
 import edu.uio.biblioteca.auth.service.AuthService;
 import edu.uio.biblioteca.auth.service.CredencialesInvalidasException;
 import edu.uio.biblioteca.comun.ApiError;
+import edu.uio.biblioteca.seguridad.JwtFiltro;
 import edu.uio.biblioteca.seguridad.UsuarioAutenticado;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -46,6 +47,22 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest datos) {
         return authService.iniciarSesion(datos);
+    }
+
+    /** Protegido: cierra la sesión en el servidor; el token deja de valer aunque no haya vencido (204). */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestAttribute(JwtFiltro.ATRIBUTO_SESION) String sesionId) {
+        authService.cerrarSesion(sesionId);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Protegido: el front avisa que el usuario sigue interactuando (mouse, teclado, desplazamiento) aunque no haga
+     * peticiones. El filtro JWT ya registró la actividad de la sesión; aquí solo se responde 204.
+     */
+    @PostMapping("/actividad")
+    public ResponseEntity<Void> actividad() {
+        return ResponseEntity.noContent().build();
     }
 
     /** Protegido: devuelve quién es el dueño del token (el front lo usa al recargar la página). */
